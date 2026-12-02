@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz GUA · La tua voce conta!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --plum:#4B2340; --plum-soft:#7C5A72; --pink:#C96A85; --pink-2:#E7A9BA;
+  --pink-light:#F7E4EA; --bg:#FCF2F5; --card:#FFFFFF; --line:#F0D9E1;
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--plum);font-family:'Montserrat',system-ui,sans-serif;font-size:16px;line-height:1.55;min-height:100%}
+body{background:linear-gradient(180deg,#FDF5F7 0%,#F9E6EC 100%) fixed;min-height:100vh}
+em,.it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:var(--pink);font-weight:600}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--plum)}
+.wrap{max-width:620px;margin:0 auto;padding:28px 20px 60px;min-height:100vh;display:flex;flex-direction:column}
+.label{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--pink);font-weight:600;display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border-radius:var(--radius);padding:34px 26px;box-shadow:0 14px 40px -18px rgba(150,70,100,.25);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--plum);color:#fff;padding:16px 30px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.02em;transition:transform .15s,opacity .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:transparent;color:var(--plum-soft);padding:14px 18px;font-weight:500}
+.btn:disabled{opacity:.35;pointer-events:none}
+.hidden{display:none!important}
+.fade{animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- INTRO ---------- */
+.intro{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:26px}
+.intro h1{font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.intro h1 em{font-size:52px;display:block;margin-top:4px}
+.intro p{color:var(--plum-soft);font-size:15.5px;max-width:470px;margin:0 auto}
+.pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pill{background:var(--pink-light);color:var(--plum);font-size:13px;padding:8px 16px;border-radius:999px;font-weight:500}
+.heart{width:44px;height:44px;margin:0 auto;color:var(--pink)}
+
+/* ---------- QUIZ ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.count{font-size:13px;color:var(--plum-soft);font-weight:500}
+.bar{height:6px;background:#fff;border-radius:99px;overflow:hidden;margin-bottom:26px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink-2),var(--pink));border-radius:99px;transition:width .5s cubic-bezier(.4,1.3,.6,1)}
+.q-title{font-size:24px;line-height:1.3;font-weight:600;margin:10px 0 8px}
+.q-title em{font-size:29px}
+.q-sub{color:var(--plum-soft);font-size:14px;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:12px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:500;transition:all .18s;text-align:left}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.chip.on::before{content:"✓ ";}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.scale.s11{grid-template-columns:repeat(6,1fr)}
+.num{aspect-ratio:1;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:17px;transition:all .18s}
+.num.on{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.06)}
+.scale-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--plum-soft);margin-top:12px}
+textarea,input[type=text],input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;background:#FFFCFD;resize:vertical;outline:none;transition:border .2s;line-height:1.5}
+textarea{min-height:130px}
+textarea:focus,input:focus{border-color:var(--pink-2)}
+.field-label{font-size:13px;font-weight:600;margin:20px 0 8px;color:var(--plum)}
+.altro{margin-top:16px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--pink-light);border-radius:16px;padding:14px 16px;font-size:13.5px;color:var(--plum);margin-bottom:22px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:10px}
+.deep{margin-top:22px;padding-top:4px;border-top:1px dashed var(--line)}
+.opt{font-weight:400;color:var(--plum-soft);font-size:11.5px;margin-left:4px}
+.req{font-size:12px;color:var(--pink);margin-top:10px;min-height:16px}
+
+/* ---------- FINE ---------- */
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:20px}
+.done h2{font-size:34px;line-height:1.15;font-weight:600}
+.done h2 em{font-size:42px;display:block}
+.done p{color:var(--plum-soft);max-width:440px;margin:0 auto}
+
+/* ---------- AREA RISPOSTE ---------- */
+.admin .wrap{max-width:1000px}
+.admin-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:26px}
+.admin-head h1{font-size:30px;font-weight:600;line-height:1.15}
+.admin-head h1 em{font-size:36px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;background:#fff;outline:none}
+.btn.sm{padding:11px 18px;font-size:13px}
+.btn.line{background:#fff;color:var(--plum);border:1.5px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border-radius:20px;padding:20px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.kpi span{font-size:12.5px;color:var(--plum-soft)}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;background:#fff;border:1.5px solid var(--line)}
+.tab.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:#fff;border-radius:22px;padding:24px;border:1px solid var(--line);margin-bottom:16px}
+.panel h3{font-size:16px;font-weight:600;margin-bottom:4px;line-height:1.35}
+.panel .small{font-size:12px;color:var(--plum-soft);margin-bottom:16px}
+.row{margin-bottom:12px}
+.row-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:10px}
+.row-top b{font-weight:600;white-space:nowrap}
+.track{height:9px;background:var(--pink-light);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--pink-2),var(--pink));border-radius:99px}
+.quote{border-left:3px solid var(--pink-2);padding:6px 0 6px 14px;margin-bottom:14px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.quote small{display:block;color:var(--plum-soft);font-size:11.5px;margin-top:4px}
+.quote .who{font-weight:600;color:var(--pink)}
+.sublab{font-size:12.5px;font-weight:600;color:var(--pink);margin:18px 0 10px}
+.empty{color:var(--plum-soft);font-size:14px;font-style:italic}
+.resp{background:#fff;border-radius:22px;border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.resp summary{list-style:none;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:14.5px}
+.resp summary::-webkit-details-marker{display:none}
+.resp summary span{font-weight:500;color:var(--plum-soft);font-size:12.5px}
+.resp .body{padding:0 22px 20px}
+.resp dt{font-size:12px;color:var(--pink);font-weight:600;margin-top:14px;letter-spacing:.02em}
+.resp dd{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.login{flex:1;display:flex;align-items:center;justify-content:center}
+.login .card{max-width:400px;width:100%;text-align:center}
+.login h2{font-size:26px;font-weight:600;margin:12px 0 6px}
+.login p{font-size:14px;color:var(--plum-soft);margin-bottom:22px}
+.demo{background:#fff;border:1.5px dashed var(--pink-2);border-radius:16px;padding:12px 16px;font-size:13px;margin-bottom:18px}
+.footer{text-align:center;font-size:11px;letter-spacing:.25em;color:var(--pink-2);margin-top:auto;padding-top:34px;text-transform:uppercase}
+
+@media (max-width:720px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .intro h1{font-size:33px}.intro h1 em{font-size:44px}
+  .card{padding:28px 20px}
+  .q-title{font-size:21px}.q-title em{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<form name="quiz-gua" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="text" name="bot-field">
+  <textarea name="mese"></textarea>
+  <textarea name="da_quanto"></textarea>
+  <textarea name="perche_entrata"></textarea>
+  <textarea name="perche_entrata_altro"></textarea>
+  <textarea name="perche_entrata_dettaglio"></textarea>
+  <textarea name="voto"></textarea>
+  <textarea name="voto_dettaglio"></textarea>
+  <textarea name="tempo"></textarea>
+  <textarea name="ostacoli"></textarea>
+  <textarea name="ostacoli_altro"></textarea>
+  <textarea name="piace"></textarea>
+  <textarea name="piace_altro"></textarea>
+  <textarea name="piace_dettaglio"></textarea>
+  <textarea name="formati"></textarea>
+  <textarea name="cambieresti"></textarea>
+  <textarea name="migliorare"></textarea>
+  <textarea name="migliorare_altro"></textarea>
+  <textarea name="migliorare_dettaglio"></textarea>
+  <textarea name="mancato"></textarea>
+  <textarea name="novita"></textarea>
+  <textarea name="novita_altro"></textarea>
+  <textarea name="podcast"></textarea>
+  <textarea name="podcast_altro"></textarea>
+  <textarea name="podcast_dettaglio"></textarea>
+  <textarea name="podcast_tipo"></textarea>
+  <textarea name="prof_si"></textarea>
+  <textarea name="prof_si_altro"></textarea>
+  <textarea name="prof_si_dettaglio"></textarea>
+  <textarea name="prof_top"></textarea>
+  <textarea name="prof_no_chi"></textarea>
+  <textarea name="prof_no_motivi"></textarea>
+  <textarea name="prof_no_perche"></textarea>
+  <textarea name="prof_no_meglio"></textarea>
+  <textarea name="obiettivo"></textarea>
+  <textarea name="consiglio"></textarea>
+  <textarea name="consiglio_dettaglio"></textarea>
+  <textarea name="messaggio"></textarea>
+</form>
+
+
+<script>
+/* =================== DOMANDE =================== */
+const QUESTIONS = [
+  { id:"da_quanto", type:"single", title:"Da quanto tempo fai parte di <em>GUA</em>?",
+    options:["Meno di un mese","1–3 mesi","3–6 mesi","Più di 6 mesi","Più di un anno"] },
+
+  { id:"perche_entrata", type:"multi", altro:true,
+    title:"Perché sei entrata in <em>GUA</em>?", sub:"Cosa cercavi quando ti sei iscritta",
+    options:["Lavorare sulla mia autostima","Migliorare le mie relazioni","Crescita personale","Sentirmi parte di una community","Seguire Marina più da vicino","Nuove abitudini e benessere","Carriera e indipendenza"],
+    deep:{label:"Lo stai trovando? Raccontaci in cosa sì e in cosa no", placeholder:"Es. sto lavorando molto sull'autostima, ma mi aspettavo più…"} },
+
+  { id:"voto", type:"scale", min:1, max:10, required:true,
+    title:"Quanto ti senti bene dentro <em>GUA</em> in questo periodo?",
+    sub:"1 = per niente, 10 = mi sento a casa", legend:["Per niente","Mi sento a casa"],
+    deep:{label:"Cosa ti farebbe arrivare a 10?", placeholder:"La cosa che farebbe la differenza per te…"} },
+
+  { id:"tempo", type:"single",
+    title:"Quanto tempo dedichi a GUA in una <em>settimana</em>?",
+    options:["Meno di 30 minuti","30 minuti – 1 ora","1–3 ore","Più di 3 ore"] },
+
+  { id:"ostacoli", type:"multi", altro:true,
+    title:"Cosa ti impedisce di seguire GUA <em>come vorresti</em>?", sub:"Sii sincera, ci serve per organizzarci meglio",
+    options:["Ho poco tempo","Troppi contenuti insieme","Non trovo facilmente le cose","Mi perdo gli avvisi","Gli orari delle dirette","Non mi sento coinvolta","Niente, la seguo bene"] },
+
+  { id:"piace", type:"multi", altro:true,
+    title:"Cosa ti piace di più di <em>GUA</em>?", sub:"Puoi sceglierne quante vuoi",
+    options:["Il podcast con Marina","Le lezioni con i professionisti","La community su Telegram","Il programma mensile a temi","Il GUA Magazine e i bonus","La Posta Privata","GUA Languages","Gli eventi e i retreat"],
+    deep:{label:"Qual è il contenuto che ti ha aiutata di più? E cosa è cambiato per te?", placeholder:"Una puntata, una lezione, un bonus…"} },
+
+  { id:"formati", type:"multi",
+    title:"In che modo preferisci <em>ricevere</em> i contenuti?",
+    options:["Podcast da ascoltare","Video lezioni","Dirette","PDF e guide","Esercizi pratici","Confronto in chat con le ragazze"] },
+
+  { id:"cambieresti", type:"text", required:true,
+    title:"Se potessi cambiare qualcosa di GUA, <em>cosa cambieresti?</em>",
+    sub:"Più sei precisa, più possiamo intervenire davvero: cosa, come e perché.",
+    placeholder:"Scrivi qui liberamente…" },
+
+  { id:"migliorare", type:"multi", altro:true,
+    title:"Su cosa pensi che dovremmo <em>migliorare</em>?", sub:"Scegli tutto quello che senti vero per te",
+    options:["Organizzazione dei contenuti","Quantità di contenuti","Comunicazioni e avvisi","La piattaforma","La chat su Telegram","Durata delle lezioni","Orari delle dirette","Più contatto con Marina"],
+    deep:{label:"Ci fai un esempio concreto?", placeholder:"Una situazione in cui l'hai notato…"} },
+
+  { id:"mancato", type:"text",
+    title:"C'è stato un momento in cui avevi bisogno di GUA e <em>non hai trovato</em> quello che cercavi?",
+    sub:"Raccontaci cosa stavi vivendo e cosa ti sarebbe servito.",
+    placeholder:"Es. stavo attraversando una rottura e avrei voluto…" },
+
+  { id:"novita", type:"multi", altro:true, altroLabel:"Altre idee o desideri",
+    title:"Quali contenuti, attività o novità vorresti trovare in <em>Academy</em>?",
+    options:["Dirette Q&A con Marina","Incontri dal vivo","Challenge di gruppo","Workshop pratici","Masterclass","Contenuti da scaricare","Book club","Journaling guidato"] },
+
+  { id:"podcast", type:"multi", altro:true, altroLabel:"Un argomento che non vedi qui",
+    title:"Di cosa vorresti sentir parlare nel <em>podcast</em>?",
+    options:["Relazioni e amore","Autostima","Ansia ed emozioni","Carriera e lavoro","Soldi e indipendenza","Amicizie","Sessualità","Famiglia","Corpo e alimentazione","Abitudini e produttività","Spiritualità","Storie vere delle ragazze"],
+    deep:{label:"C'è una domanda precisa a cui vorresti che Marina rispondesse?", placeholder:"Scrivila come se la stessi facendo a lei…"} },
+
+  { id:"podcast_tipo", type:"multi",
+    title:"Che tipo di <em>puntate</em> ti piacciono di più?",
+    options:["Solo Marina","Con ospiti esperti","Storie vere delle ragazze","Domande e risposte","Puntate brevi","Puntate lunghe e approfondite"] },
+
+  { id:"prof_si", type:"multi", altro:true, altroLabel:"Altri professionisti che vorresti",
+    title:"Quali <em>professionisti</em> vorresti trovare in GUA?",
+    options:["Psicologa","Terapeuta di coppia","Nutrizionista","Personal trainer","Dermatologa","Ginecologa","Sessuologa","Consulente finanziaria","Avvocata","Career coach","Make-up artist","Esperta di social"],
+    deep:{label:"Cosa vorresti imparare da loro, o quale problema vorresti risolvere?", placeholder:"Es. da una nutrizionista vorrei capire come…"} },
+
+  { id:"prof_top", type:"text",
+    title:"Quale lezione con un professionista ti è <em>piaciuta di più</em>?",
+    sub:"Dicci chi era e cosa l'ha resa speciale, così sappiamo cosa ripetere.",
+    placeholder:"Nome o materia, e perché ti è piaciuta…" },
+
+  { id:"prof_no", type:"double",
+    title:"C'è un professionista che ti è <em>piaciuto di meno</em>?",
+    note:"Rispondi in totale libertà: il questionario è anonimo e serve solo a scegliere meglio le prossime lezioni.",
+    fields:[
+      {id:"prof_no_chi", label:"Chi?", input:"text", placeholder:"Nome o materia della lezione"},
+      {id:"prof_no_motivi", label:"Cosa non ti è piaciuto?", input:"chips", options:["Troppo teorica","Troppo lunga","Poco pratica","Argomento poco interessante","Non in linea con GUA","Il modo di spiegare","Poco spazio alle domande"]},
+      {id:"prof_no_perche", label:"Raccontaci di più", input:"textarea", placeholder:"Cosa non ti è arrivato…"},
+      {id:"prof_no_meglio", label:"Cosa l'avrebbe resa più utile per te?", input:"textarea", placeholder:"Es. più esempi pratici, esercizi da fare…"}
+    ] },
+
+  { id:"obiettivo", type:"text",
+    title:"Su cosa vorresti <em>lavorare</em> nei prossimi mesi?",
+    sub:"Un obiettivo, un blocco, una parte di te che vuoi far crescere.",
+    placeholder:"Scrivi qui…" },
+
+  { id:"consiglio", type:"scale", min:0, max:10,
+    title:"Quanto consiglieresti GUA a <em>un'amica</em>?",
+    sub:"0 = per niente, 10 = assolutamente sì", legend:["Per niente","Assolutamente sì"],
+    deep:{label:"Cosa le diresti di GUA? Oppure, cosa ti frena dal consigliarla?", placeholder:"Con parole tue…"} },
+
+  { id:"messaggio", type:"text",
+    title:"Vuoi lasciare un messaggio a <em>Marina</em>?",
+    sub:"Facoltativo, ma lo leggerà con piacere.", placeholder:"Un pensiero, un grazie, un consiglio…" }
+];
+
+/* =================== SALVATAGGIO (Netlify Forms) =================== */
+const meseCorrente = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
+const ANTEPRIMA = location.protocol==="file:" || /claude/.test(location.hostname);
+
+async function salvaRisposta(risposte){
+  if(ANTEPRIMA) return; // anteprima: non invia nulla
+  const dati = new URLSearchParams({"form-name":"quiz-gua", "mese":meseCorrente()});
+  for(const [k,v] of Object.entries(risposte)) dati.append(k, Array.isArray(v)?v.join(", "):String(v));
+  const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:dati.toString()});
+  if(!r.ok) throw new Error("Invio non riuscito");
+}
+
+/* =================== UTILITY =================== */
+const app = document.getElementById("app");
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip = h => h.replace(/<[^>]+>/g,"");
+const heartSVG = `<svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.5.2.3.6.3.8 0 .8-1.3 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
+const bow = `<svg width="14" height="12" viewBox="0 0 24 20" fill="currentColor"><path d="M12 9c-1.5-3-6-7-9-6S0 9 2 12s7 1 10-3zm0 0c1.5-3 6-7 9-6s3 6 1 9-7 1-10-3zm-1 1-3 9h2l2-6 2 6h2l-3-9z"/></svg>`;
+const fmtData = iso => new Date(iso).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"});
+const nomeMese = m => { const [y,mm]=m.split("-"); return new Date(y,mm-1,1).toLocaleDateString("it-IT",{month:"long",year:"numeric"}); };
+
+/* =================== QUIZ =================== */
+let step=-1, answers={};
+
+function renderIntro(){
+  app.className="";
+  app.innerHTML=`<div class="wrap"><div class="intro fade">
+    ${heartSVG}
+    <div class="label" style="justify-content:center">Quiz GUA ${bow}</div>
+    <h1>La tua voce<em>conta!</em></h1>
+    <p>Il nostro appuntamento mensile dedicato ai vostri feedback. Raccontaci cosa ti piace, cosa cambieresti e cosa vorresti trovare in Academy. Più sei precisa, più potremo creare contenuti pensati per te: costruiamo insieme una GUA sempre più vicina a te.</p>
+    <div class="pills"><span class="pill">♡ 100% anonimo</span><span class="pill">${QUESTIONS.length} domande</span><span class="pill">circa 8 minuti</span></div>
+    <div><button class="btn" id="go">Inizia il questionario →</button></div>
+  </div><div class="footer">Glow Up Academy</div></div>`;
+  document.getElementById("go").onclick=()=>{step=0;renderStep();};
+}
+
+function isAnswered(q){
+  const a=answers[q.id];
+  if(q.type==="text") return a && a.trim().length>0;
+  if(q.type==="scale"||q.type==="single") return a!==undefined && a!==null;
+  if(q.type==="multi") return (a&&a.length>0) || (answers[q.id+"_altro"]||"").trim().length>0;
+  return true;
+}
+
+function renderStep(){
+  const q=QUESTIONS[step];
+  const pct=Math.round((step)/QUESTIONS.length*100);
+  let body="";
+  if(q.note) body+=`<div class="note">♡ <span>${q.note}</span></div>`;
+
+  if(q.type==="single"){
+    body+=`<div class="chips">${q.options.map(o=>`<button class="chip ${answers[q.id]===o?"on":""}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  if(q.type==="multi"){
+    const sel=answers[q.id]||[];
+    body+=`<div class="chips">${q.options.map(o=>`<button class="chip ${sel.includes(o)?"on":""}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    if(q.altro) body+=`<div class="altro"><div class="field-label">${esc(q.altroLabel||"Altro")}</div><input type="text" id="altro" placeholder="Scrivi qui…" value="${esc(answers[q.id+"_altro"]||"")}"></div>`;
+  }
+  if(q.type==="scale"){
+    const n=[];for(let i=q.min;i<=q.max;i++)n.push(i);
+    body+=`<div class="scale ${n.length===11?"s11":""}">${n.map(i=>`<button class="num ${answers[q.id]===i?"on":""}" data-v="${i}">${i}</button>`).join("")}</div>
+    <div class="scale-legend"><span>${q.legend[0]}</span><span>${q.legend[1]}</span></div>`;
+  }
+  if(q.type==="text"){
+    body+=`<textarea id="txt" placeholder="${esc(q.placeholder||"")}">${esc(answers[q.id]||"")}</textarea>`;
+  }
+  if(q.type==="double"){
+    body+=q.fields.map(f=>`<div class="field-label">${f.label}</div>`+
+      (f.input==="chips"
+        ?`<div class="chips">${f.options.map(o=>`<button class="chip ${(answers[f.id]||[]).includes(o)?"on":""}" data-k="${f.id}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
+        :f.input==="textarea"
+        ?`<textarea data-f="${f.id}" placeholder="${esc(f.placeholder)}">${esc(answers[f.id]||"")}</textarea>`
+        :`<input type="text" data-f="${f.id}" placeholder="${esc(f.placeholder)}" value="${esc(answers[f.id]||"")}">`)).join("");
+  }
+
+  if(q.deep) body+=`<div class="deep"><div class="field-label">${esc(q.deep.label)} <span class="opt">facoltativo</span></div><textarea id="deep" placeholder="${esc(q.deep.placeholder||"")}">${esc(answers[q.id+"_dettaglio"]||"")}</textarea></div>`;
+  const last=step===QUESTIONS.length-1;
+  app.innerHTML=`<div class="wrap">
+    <div class="top"><div class="label">Quiz GUA ${bow}</div><div class="count">${step+1} / ${QUESTIONS.length}</div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="card fade">
+      <h2 class="q-title">${q.title}</h2>
+      ${q.sub?`<p class="q-sub">${q.sub}</p>`:`<div style="height:14px"></div>`}
+      ${body}
+      <div class="req" id="req">${q.required?"* domanda obbligatoria":""}</div>
+      <div class="nav">
+        <button class="btn ghost" id="back">${step===0?"":"← Indietro"}</button>
+        <button class="btn ${last?"pink":""}" id="next">${last?"Invia le risposte ♡":(q.required||isAnswered(q)?"Avanti →":"Salta →")}</button>
+      </div>
+    </div>
+    <div class="footer">Le tue risposte sono anonime</div>
+  </div>`;
+
+  const next=document.getElementById("next");
+  const refresh=()=>{
+    next.disabled = q.required && !isAnswered(q);
+    if(!last) next.textContent = (q.required||isAnswered(q))?"Avanti →":"Salta →";
+  };
+  refresh();
+
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(b.dataset.k){ const k=b.dataset.k, s=answers[k]||[]; answers[k]=s.includes(v)?s.filter(x=>x!==v):[...s,v]; b.classList.toggle("on"); return; }
+    if(q.type==="single"){ answers[q.id]=answers[q.id]===v?undefined:v; app.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.v===answers[q.id])); }
+    else { const s=answers[q.id]||[]; answers[q.id]=s.includes(v)?s.filter(x=>x!==v):[...s,v]; b.classList.toggle("on"); }
+    refresh();
+  });
+  app.querySelectorAll(".num").forEach(b=>b.onclick=()=>{
+    answers[q.id]=Number(b.dataset.v);
+    app.querySelectorAll(".num").forEach(c=>c.classList.toggle("on",c===b));
+    refresh();
+    if(!last && !q.deep) setTimeout(()=>{step++;renderStep();},320);
+  });
+  const altro=document.getElementById("altro"); if(altro) altro.oninput=()=>{answers[q.id+"_altro"]=altro.value;refresh();};
+  const deep=document.getElementById("deep"); if(deep) deep.oninput=()=>{answers[q.id+"_dettaglio"]=deep.value;};
+  const txt=document.getElementById("txt"); if(txt){ txt.oninput=()=>{answers[q.id]=txt.value;refresh();}; }
+  app.querySelectorAll("[data-f]").forEach(el=>el.oninput=()=>{answers[el.dataset.f]=el.value;});
+
+  document.getElementById("back").onclick=()=>{ if(step>0){step--;renderStep();} };
+  next.onclick=async()=>{
+    if(!last){ step++; renderStep(); window.scrollTo(0,0); return; }
+    next.disabled=true; next.textContent="Invio in corso…";
+    try{ await salvaRisposta(pulisci(answers)); renderDone(); }
+    catch(e){ next.disabled=false; next.textContent="Riprova ♡"; document.getElementById("req").textContent="Qualcosa non ha funzionato, controlla la connessione e riprova."; }
+  };
+}
+
+function pulisci(a){
+  const o={};
+  for(const [k,v] of Object.entries(a)){
+    if(v===undefined||v===null) continue;
+    if(typeof v==="string"&&!v.trim()) continue;
+    if(Array.isArray(v)&&!v.length) continue;
+    o[k]=typeof v==="string"?v.trim().slice(0,4000):v;
+  }
+  return o;
+}
+
+function renderDone(){
+  app.innerHTML=`<div class="wrap"><div class="done fade">
+    ${heartSVG}
+    <h2>Grazie di cuore,<em>la tua voce è arrivata</em></h2>
+    <p>Leggeremo ogni risposta con attenzione. È anche grazie a te che GUA cresce ogni mese un po' di più.</p>
+    <div class="label" style="justify-content:center;margin-top:10px">Ci vediamo il prossimo mese ${bow}</div>
+  </div><div class="footer">Glow Up Academy</div></div>`;
+}
+
+/* =================== AVVIO =================== */
+renderIntro();
+</script>
+</body>
+</html>
