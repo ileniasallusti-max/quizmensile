@@ -291,7 +291,30 @@ const nomeMese = m => { const [y,mm]=m.split("-"); return new Date(y,mm-1,1).toL
 /* =================== QUIZ =================== */
 let step=-1, answers={};
 
+const BOZZA="gua_quiz_bozza_"+meseCorrente();
+function salvaBozza(a){ try{ localStorage.setItem(BOZZA,JSON.stringify(a)); }catch(e){} }
+function leggiBozza(){ try{ return JSON.parse(localStorage.getItem(BOZZA)||"null"); }catch(e){ return null; } }
+function cancellaBozza(){ try{ localStorage.removeItem(BOZZA); }catch(e){} }
+
 function renderIntro(){
+  const bozza=leggiBozza();
+  if(bozza){
+    app.innerHTML=`<div class="wrap"><div class="intro fade">
+      ${heartSVG}
+      <div class="label" style="justify-content:center">Quiz GUA ${bow}</div>
+      <h1>Le tue risposte<em>sono salvate</em></h1>
+      <p>L'ultima volta l'invio non è riuscito, ma non hai perso nulla. Tocca il pulsante per inviarle ora.</p>
+      <div><button class="btn pink" id="invia">Invia le mie risposte ♡</button></div>
+      <div class="req" id="req"></div>
+      <div><button class="btn ghost" id="rifai">Ricomincia da capo</button></div>
+    </div><div class="footer">Glow Up Academy</div></div>`;
+    const b=document.getElementById("invia");
+    b.onclick=async()=>{ b.disabled=true; b.textContent="Invio in corso…";
+      try{ await salvaRisposta(pulisci(bozza)); cancellaBozza(); renderDone(); }
+      catch(e){ b.disabled=false; b.textContent="Riprova ♡"; document.getElementById("req").textContent="Ancora non riesce, riprova tra un po'."; } };
+    document.getElementById("rifai").onclick=()=>{ answers=bozza; cancellaBozza(); step=0; renderStep(); };
+    return;
+  }
   app.className="";
   app.innerHTML=`<div class="wrap"><div class="intro fade">
     ${heartSVG}
@@ -390,8 +413,8 @@ function renderStep(){
   next.onclick=async()=>{
     if(!last){ step++; renderStep(); window.scrollTo(0,0); return; }
     next.disabled=true; next.textContent="Invio in corso…";
-    try{ await salvaRisposta(pulisci(answers)); renderDone(); }
-    catch(e){ next.disabled=false; next.textContent="Riprova ♡"; document.getElementById("req").textContent="Qualcosa non ha funzionato, controlla la connessione e riprova."; }
+    try{ await salvaRisposta(pulisci(answers)); cancellaBozza(); renderDone(); }
+    catch(e){ salvaBozza(answers); next.disabled=false; next.textContent="Riprova ♡"; document.getElementById("req").textContent="Invio non riuscito. Le tue risposte sono salvate su questo telefono: riprova tra poco, anche riaprendo il link più tardi."; }
   };
 }
 
